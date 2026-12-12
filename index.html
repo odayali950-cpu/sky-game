@@ -4,690 +4,114 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>مغامرة الطائرة في السماء - الإصدار الاحترافي</title>
-    <!-- استيراد خط عربي عصري ومناسب للألعاب -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-    
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
-
-        body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Cairo', sans-serif;
-            background: #0284c7;
-            touch-action: none;
-        }
-
-        #game-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        #hud {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            pointer-events: none;
-            z-index: 15;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .hud-group {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            background: rgba(255, 255, 255, 0.92);
-            border: 3px solid #0284c7;
-            border-radius: 20px;
-            padding: 5px 15px;
-            font-size: 1rem;
-            font-weight: 800;
-            color: #0369a1;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            backdrop-filter: blur(6px);
-        }
-
-        .badge span.val {
-            color: #ea580c;
-            font-size: 1.2rem;
-        }
-
-        .icon-btn {
-            pointer-events: auto;
-            background: #ffffff;
-            border: 3px solid #0284c7;
-            border-radius: 50%;
-            width: 46px;
-            height: 46px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
-            transition: transform 0.15s ease, background 0.2s;
-            font-size: 1.3rem;
-        }
-
-        .icon-btn:hover {
-            transform: scale(1.08);
-            background: #f0f9ff;
-        }
-
-        .overlay-screen {
-            position: absolute;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(5px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 25;
-            padding: 15px;
-            overflow-y: auto;
-        }
-
-        .lobby-wrapper {
-            width: 100%;
-            max-width: 960px;
-            max-height: 95vh;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .lobby-topbar {
-            background: rgba(255, 255, 255, 0.94);
-            border: 3px solid #38bdf8;
-            border-radius: 24px;
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-        }
-
-        .player-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .avatar-circle {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #0284c7, #38bdf8);
-            border: 3px solid #facc15;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.7rem;
-            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
-        }
-
-        .player-details h3 {
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .level-pill {
-            background: #0284c7;
-            color: #fff;
-            font-size: 0.78rem;
-            padding: 2px 10px;
-            border-radius: 99px;
-            font-weight: 800;
-        }
-
-        .player-details p {
-            font-size: 0.85rem;
-            color: #64748b;
-            font-weight: 700;
-        }
-
-        .lobby-resources {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .resource-pill {
-            background: #f0f9ff;
-            border: 2px solid #7dd3fc;
-            border-radius: 16px;
-            padding: 6px 14px;
-            font-weight: 800;
-            color: #0369a1;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.95rem;
-        }
-
-        .resource-pill.stars {
-            background: #fefce8;
-            border-color: #facc15;
-            color: #854d0e;
-        }
-
-        .small-action-btn {
-            background: #e2e8f0;
-            color: #334155;
-            border: none;
-            border-radius: 14px;
-            padding: 8px 14px;
-            font-family: 'Cairo', sans-serif;
-            font-weight: 800;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .small-action-btn:hover {
-            background: #cbd5e1;
-        }
-
-        .lobby-main {
-            background: rgba(255, 255, 255, 0.92);
-            border: 4px solid #38bdf8;
-            border-radius: 28px;
-            padding: 22px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
-            overflow-y: auto;
-            max-height: 68vh;
-        }
-
-        .lobby-header-title {
-            text-align: center;
-            margin-bottom: 18px;
-        }
-
-        .lobby-header-title h1 {
-            font-size: 2rem;
-            font-weight: 900;
-            color: #0284c7;
-            text-shadow: 2px 2px 0 #bae6fd;
-        }
-
-        .lobby-header-title p {
-            color: #475569;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-
-        .modes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .mode-card {
-            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
-            border: 3px solid #7dd3fc;
-            border-radius: 22px;
-            padding: 18px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 6px 15px rgba(2, 132, 199, 0.12);
-        }
-
-        .mode-card:hover {
-            transform: translateY(-5px);
-            border-color: #f97316;
-            box-shadow: 0 12px 24px rgba(249, 115, 22, 0.25);
-        }
-
-        .mode-card.adventure {
-            border-color: #38bdf8;
-            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
-        }
-
-        .mode-card.endless {
-            border-color: #a855f7;
-            background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
-        }
-
-        .mode-card.classic {
-            border-color: #22c55e;
-            background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
-        }
-
-        .mode-icon {
-            font-size: 2.8rem;
-            margin-bottom: 6px;
-        }
-
-        .mode-card h3 {
-            font-size: 1.3rem;
-            font-weight: 900;
-            color: #0f172a;
-            margin-bottom: 6px;
-        }
-
-        .mode-card p {
-            font-size: 0.88rem;
-            color: #475569;
-            font-weight: 600;
-            line-height: 1.5;
-            margin-bottom: 14px;
-        }
-
-        .mode-play-tag {
-            background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 99px;
-            font-weight: 800;
-            font-size: 0.95rem;
-            box-shadow: 0 4px 0 #9a3412;
-        }
-
-        .mode-card.endless .mode-play-tag {
-            background: linear-gradient(180deg, #9333ea 0%, #7e22ce 100%);
-            box-shadow: 0 4px 0 #581c87;
-        }
-
-        .mode-card.classic .mode-play-tag {
-            background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
-            box-shadow: 0 4px 0 #166534;
-        }
-
-        .lobby-footer-actions {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .hangar-btn {
-            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
-            color: white;
-            border: none;
-            border-radius: 20px;
-            padding: 12px 28px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 5px 0 #0c4a6e;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.15s;
-        }
-
-        .hangar-btn:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.08);
-        }
-
-        .card {
-            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
-            border: 4px solid #38bdf8;
-            border-radius: 30px;
-            padding: 26px 22px;
-            max-width: 520px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), inset 0 -6px 0 #bae6fd;
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            max-height: 92vh;
-            overflow-y: auto;
-        }
-
-        .card.wide {
-            max-width: 760px;
-        }
-
-        .game-title {
-            font-size: 1.9rem;
-            font-weight: 900;
-            color: #0284c7;
-            margin-bottom: 8px;
-            text-shadow: 2px 2px 0px #bae6fd;
-        }
-
-        .input-group {
-            margin: 16px 0;
-            text-align: right;
-        }
-
-        .input-group label {
-            display: block;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-        }
-
-        .text-input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 3px solid #7dd3fc;
-            border-radius: 16px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #0f172a;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .text-input:focus {
-            border-color: #0284c7;
-        }
-
-        .avatar-selector {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .avatar-option {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: 3px solid #cbd5e1;
-            background: #f8fafc;
-            font-size: 1.5rem;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.15s;
-        }
-
-        .avatar-option.selected {
-            border-color: #f97316;
-            background: #ffedd5;
-            transform: scale(1.12);
-        }
-
-        .stages-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin: 16px 0;
-            max-height: 55vh;
-            overflow-y: auto;
-            padding: 4px;
-        }
-
-        .stage-card {
-            background: #ffffff;
-            border: 3px solid #38bdf8;
-            border-radius: 18px;
-            padding: 12px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .stage-card:hover:not(.locked) {
-            transform: translateY(-3px);
-            border-color: #f97316;
-        }
-
-        .stage-card.locked {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-            opacity: 0.75;
-            cursor: not-allowed;
-        }
-
-        .stage-card.completed {
-            border-color: #22c55e;
-            background: #f0fdf4;
-        }
-
-        .planes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
-            margin: 16px 0;
-            max-height: 58vh;
-            overflow-y: auto;
-            padding: 4px;
-        }
-
-        .plane-shop-card {
-            background: #ffffff;
-            border: 3px solid #bae6fd;
-            border-radius: 22px;
-            padding: 16px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .plane-shop-card.equipped {
-            border-color: #22c55e;
-            background: #f0fdf4;
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-        }
-
-        .btn-primary {
-            background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
-            color: white;
-            border: none;
-            border-radius: 50px;
-            padding: 12px 30px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 5px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.35);
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            max-width: 260px;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.06);
-        }
-
-        .btn-secondary {
-            background: #e2e8f0;
-            color: #1e293b;
-            border: none;
-            border-radius: 50px;
-            padding: 10px 24px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 1rem;
-            font-weight: 800;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.15s;
-        }
-
-        .btn-secondary:hover {
-            background: #cbd5e1;
-        }
-
-        .stats-box {
-            display: flex;
-            justify-content: space-around;
-            background: #f8fafc;
-            border: 2px solid #cbd5e1;
-            border-radius: 20px;
-            padding: 14px;
-            margin: 16px 0 20px;
-        }
-
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            color: #64748b;
-            font-weight: 700;
-        }
-
-        .stat-value {
-            font-size: 1.65rem;
-            font-weight: 900;
-            color: #0284c7;
-        }
-
-        .stat-value.highlight {
-            color: #ea580c;
-        }
-
-        .new-record-badge {
-            background: #fef08a;
-            color: #854d0e;
-            border: 2px solid #eab308;
-            padding: 4px 14px;
-            border-radius: 99px;
-            font-size: 0.9rem;
-            font-weight: 800;
-            display: inline-block;
-            margin-bottom: 10px;
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(0.85); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        #touch-hint {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.85);
-            color: #0369a1;
-            padding: 6px 18px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 800;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            z-index: 15;
-        }
-
-        #toast-msg {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: #0f172a;
-            color: #ffffff;
-            padding: 10px 24px;
-            border-radius: 99px;
-            font-weight: 800;
-            font-size: 0.95rem;
-            z-index: 100;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 2px solid #38bdf8;
-        }
-
-        #toast-msg.show {
-            transform: translateX(-50%) translateY(0);
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; font-family: 'Cairo', sans-serif; background: #0284c7; touch-action: none; }
+        #game-container { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .hidden { display: none !important; }
+        #hud { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 15; flex-wrap: wrap; gap: 8px; }
+        .hud-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .badge { background: rgba(255, 255, 255, 0.92); border: 3px solid #0284c7; border-radius: 20px; padding: 5px 15px; font-size: 1rem; font-weight: 800; color: #0369a1; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px); }
+        .badge span.val { color: #ea580c; font-size: 1.2rem; }
+        .icon-btn { pointer-events: auto; background: #ffffff; border: 3px solid #0284c7; border-radius: 50%; width: 46px; height: 46px; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18); transition: transform 0.15s ease, background 0.2s; font-size: 1.3rem; }
+        .icon-btn:hover { transform: scale(1.08); background: #f0f9ff; }
+        .overlay-screen { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 25; padding: 15px; overflow-y: auto; }
+        .lobby-wrapper { width: 100%; max-width: 960px; max-height: 95vh; display: flex; flex-direction: column; gap: 16px; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .lobby-topbar { background: rgba(255, 255, 255, 0.94); border: 3px solid #38bdf8; border-radius: 24px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+        .player-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar-circle { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #38bdf8); border: 3px solid #facc15; display: flex; justify-content: center; align-items: center; font-size: 1.7rem; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3); }
+        .player-details h3 { font-size: 1.15rem; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+        .level-pill { background: #0284c7; color: #fff; font-size: 0.78rem; padding: 2px 10px; border-radius: 99px; font-weight: 800; }
+        .player-details p { font-size: 0.85rem; color: #64748b; font-weight: 700; }
+        .lobby-resources { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .resource-pill { background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 16px; padding: 6px 14px; font-weight: 800; color: #0369a1; display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+        .resource-pill.stars { background: #fefce8; border-color: #facc15; color: #854d0e; }
+        .small-action-btn { background: #e2e8f0; color: #334155; border: none; border-radius: 14px; padding: 8px 14px; font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
+        .small-action-btn:hover { background: #cbd5e1; }
+        .lobby-main { background: rgba(255, 255, 255, 0.92); border: 4px solid #38bdf8; border-radius: 28px; padding: 22px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25); overflow-y: auto; max-height: 68vh; }
+        .lobby-header-title { text-align: center; margin-bottom: 18px; }
+        .lobby-header-title h1 { font-size: 2rem; font-weight: 900; color: #0284c7; text-shadow: 2px 2px 0 #bae6fd; }
+        .lobby-header-title p { color: #475569; font-weight: 700; font-size: 0.95rem; }
+        .modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 18px; }
+        .mode-card { background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%); border: 3px solid #7dd3fc; border-radius: 22px; padding: 18px; text-align: center; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 15px rgba(2, 132, 199, 0.12); }
+        .mode-card:hover { transform: translateY(-5px); border-color: #f97316; box-shadow: 0 12px 24px rgba(249, 115, 22, 0.25); }
+        .mode-card.adventure { border-color: #38bdf8; background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); }
+        .mode-card.endless { border-color: #a855f7; background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%); }
+        .mode-card.classic { border-color: #22c55e; background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%); }
+        .mode-icon { font-size: 2.8rem; margin-bottom: 6px; }
+        .mode-card h3 { font-size: 1.3rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+        .mode-card p { font-size: 0.88rem; color: #475569; font-weight: 600; line-height: 1.5; margin-bottom: 14px; }
+        .mode-play-tag { background: linear-gradient(180deg, #f97316 0%, #ea580c 100%); color: white; padding: 8px 16px; border-radius: 99px; font-weight: 800; font-size: 0.95rem; box-shadow: 0 4px 0 #9a3412; }
+        .mode-card.endless .mode-play-tag { background: linear-gradient(180deg, #9333ea 0%, #7e22ce 100%); box-shadow: 0 4px 0 #581c87; }
+        .mode-card.classic .mode-play-tag { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 0 #166534; }
+        .lobby-footer-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .hangar-btn { background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%); color: white; border: none; border-radius: 20px; padding: 12px 28px; font-family: 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #0c4a6e; display: flex; align-items: center; gap: 10px; transition: all 0.15s; }
+        .hangar-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .card { background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%); border: 4px solid #38bdf8; border-radius: 30px; padding: 26px 22px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), inset 0 -6px 0 #bae6fd; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 92vh; overflow-y: auto; }
+        .card.wide { max-width: 760px; }
+        .game-title { font-size: 1.9rem; font-weight: 900; color: #0284c7; margin-bottom: 8px; text-shadow: 2px 2px 0px #bae6fd; }
+        .input-group { margin: 16px 0; text-align: right; }
+        .input-group label { display: block; font-weight: 800; color: #0f172a; margin-bottom: 6px; font-size: 0.95rem; }
+        .text-input { width: 100%; padding: 12px 16px; border: 3px solid #7dd3fc; border-radius: 16px; font-family: 'Cairo', sans-serif; font-size: 1.05rem; font-weight: 700; color: #0f172a; outline: none; transition: border-color 0.2s; }
+        .text-input:focus { border-color: #0284c7; }
+        .avatar-selector { display: flex; justify-content: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+        .avatar-option { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #cbd5e1; background: #f8fafc; font-size: 1.5rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.15s; }
+        .avatar-option.selected { border-color: #f97316; background: #ffedd5; transform: scale(1.12); }
+        .stages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; max-height: 55vh; overflow-y: auto; padding: 4px; }
+        .stage-card { background: #ffffff; border: 3px solid #38bdf8; border-radius: 18px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.15s; }
+        .stage-card:hover:not(.locked) { transform: translateY(-3px); border-color: #f97316; }
+        .stage-card.locked { background: #f1f5f9; border-color: #cbd5e1; opacity: 0.75; cursor: not-allowed; }
+        .stage-card.completed { border-color: #22c55e; background: #f0fdf4; }
+        .planes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; max-height: 58vh; overflow-y: auto; padding: 4px; }
+        .plane-shop-card { background: #ffffff; border: 3px solid #bae6fd; border-radius: 22px; padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+        .plane-shop-card.equipped { border-color: #22c55e; background: #f0fdf4; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
+        .btn-primary { background: linear-gradient(180deg, #f97316 0%, #ea580c 100%); color: white; border: none; border-radius: 50px; padding: 12px 30px; font-family: 'Cairo', sans-serif; font-size: 1.2rem; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.35); transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 260px; }
+        .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .btn-secondary { background: #e2e8f0; color: #1e293b; border: none; border-radius: 50px; padding: 10px 24px; font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 10px; transition: background 0.15s; }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .stats-box { display: flex; justify-content: space-around; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 20px; padding: 14px; margin: 16px 0 20px; }
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-label { font-size: 0.9rem; color: #64748b; font-weight: 700; }
+        .stat-value { font-size: 1.65rem; font-weight: 900; color: #0284c7; }
+        .stat-value.highlight { color: #ea580c; }
+        .new-record-badge { background: #fef08a; color: #854d0e; border: 2px solid #eab308; padding: 4px 14px; border-radius: 99px; font-size: 0.9rem; font-weight: 800; display: inline-block; margin-bottom: 10px; }
+        @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        #touch-hint { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.85); color: #0369a1; padding: 6px 18px; border-radius: 20px; font-size: 0.9rem; font-weight: 800; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; z-index: 15; }
+        #toast-msg { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #0f172a; color: #ffffff; padding: 10px 24px; border-radius: 99px; font-weight: 800; font-size: 0.95rem; z-index: 100; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 2px solid #38bdf8; }
+        #toast-msg.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
+<!-- زرار الاعلان - تمت اضافته -->
+<a href="https://araplhn.org/4/2ec98a83b773a58e2ec552e60e7ef185" target="_blank" style="position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:9999; background:#FFD700; color:#000; padding:10px 20px; border-radius:20px; font-weight:bold; text-decoration:none; font-size:14px;">🎁 اضغط هنا لدعم اللعبة</a>
 
 <div id="game-container">
     <div id="toast-msg"></div>
-
     <canvas id="gameCanvas"></canvas>
-
     <div id="hud" class="hidden">
         <div class="hud-group">
-            <div class="badge">
-                <span id="hud-mode-label">⭐ النجوم:</span>
-                <span class="val" id="score-display">0</span>
-            </div>
-            <div class="badge" id="hud-goal-badge">
-                <span>🎯 الهدف:</span>
-                <span class="val" id="goal-display">15</span>
-            </div>
+            <div class="badge"><span id="hud-mode-label">⭐ النجوم:</span><span class="val" id="score-display">0</span></div>
+            <div class="badge" id="hud-goal-badge"><span>🎯 الهدف:</span><span class="val" id="goal-display">15</span></div>
         </div>
         <div class="hud-group">
             <button id="hud-music-btn" class="icon-btn" title="تشغيل / إيقاف الموسيقى">🎵</button>
             <button id="hud-lobby-btn" class="icon-btn" title="العودة للوبي">🏠</button>
         </div>
     </div>
-
     <div id="touch-hint">اضغط باستمرار أو استخدم الأسهم للصعود ✈️</div>
-
-    <!-- 1. شاشة تسجيل الدخول (تظهر فقط عند عدم وجود حساب مسجل مسبقاً) -->
     <div id="auth-screen" class="overlay-screen hidden">
         <div class="card">
             <div style="font-size: 3.2rem; margin-bottom: 4px;">👨‍✈️✈️</div>
             <h1 class="game-title">بوابة الطيارين</h1>
             <p style="color: #475569; font-weight: 700; font-size: 0.95rem;">أنشئ حسابك لمرة واحدة، وسيتم تسجيل دخولك تلقائياً في المرات القادمة!</p>
-
             <div class="input-group">
                 <label for="pilot-name-input">اسم الطيار (اللقب):</label>
                 <input type="text" id="pilot-name-input" class="text-input" placeholder="مثال: الكابتن صقر" maxlength="18">
             </div>
-
             <div class="input-group" style="text-align: center;">
                 <label style="text-align: center;">اختر صورتك الرمزية:</label>
                 <div class="avatar-selector" id="avatar-selector">
@@ -699,1247 +123,107 @@
                     <div class="avatar-option" data-avatar="👑">👑</div>
                 </div>
             </div>
-
-            <button id="create-account-btn" class="btn-primary" style="margin-top: 8px;">
-                <span>دخول إلى اللوبي</span>
-                <span>🛫</span>
-            </button>
+            <button id="create-account-btn" class="btn-primary" style="margin-top: 8px;"><span>دخول إلى اللوبي</span><span>🛫</span></button>
         </div>
     </div>
-
-    <!-- 2. اللوبي الرئيسي -->
     <div id="lobby-screen" class="overlay-screen hidden">
         <div class="lobby-wrapper">
             <div class="lobby-topbar">
                 <div class="player-profile">
                     <div class="avatar-circle" id="lobby-avatar">👨‍✈️</div>
                     <div class="player-details">
-                        <h3>
-                            <span id="lobby-username">الكابتن</span>
-                            <span class="level-pill" id="lobby-level">المستوى 1</span>
-                        </h3>
+                        <h3><span id="lobby-username">الكابتن</span><span class="level-pill" id="lobby-level">المستوى 1</span></h3>
                         <p>أعلى رقم قياسي: <strong id="lobby-highscore" style="color: #ea580c;">0</strong> ⭐</p>
                     </div>
                 </div>
-
                 <div class="lobby-resources">
-                    <div class="resource-pill stars">
-                        <span>⭐ الرصيد:</span>
-                        <span id="lobby-stars" style="font-size: 1.15rem; font-weight: 900;">0</span>
-                    </div>
+                    <div class="resource-pill stars"><span>⭐ الرصيد:</span><span id="lobby-stars" style="font-size: 1.15rem; font-weight: 900;">0</span></div>
                     <button id="lobby-music-btn" class="icon-btn" title="الموسيقى التصويرية" style="width: 42px; height: 42px; font-size: 1.15rem;">🎵</button>
                     <button id="switch-account-btn" class="small-action-btn">حساب جديد</button>
                 </div>
             </div>
-
             <div class="lobby-main">
-                <div class="lobby-header-title">
-                    <h1>✈️ مغامرة الطائرة في السماء ✈️</h1>
-                    <p>اختر وضع اللعب وانطلق في التحدي!</p>
-                </div>
-
+                <div class="lobby-header-title"><h1>✈️ مغامرة الطائرة في السماء ✈️</h1><p>اختر وضع اللعب وانطلق في التحدي!</p></div>
                 <div class="modes-grid">
-                    <div class="mode-card adventure" id="open-adventure-btn">
-                        <div>
-                            <div class="mode-icon">🗺️</div>
-                            <h3>مراحل المغامرة (30 مرحلة)</h3>
-                            <p>تحدَّ 30 مرحلة متدرجة الصعوبة لفتح أسرار السماء وإثبات مهاراتك القيادية.</p>
-                        </div>
-                        <div class="mode-play-tag">اختر المرحلة (1 - 30) 🚀</div>
-                    </div>
-
-                    <div class="mode-card endless" id="start-endless-btn">
-                        <div>
-                            <div class="mode-icon">♾️</div>
-                            <h3>المود اللانهائي</h3>
-                            <p>تحليق بلا حدود مع زيادة تدريجية في السرعة والصعوبة لتحطيم أعلى الأرقام القياسية.</p>
-                        </div>
-                        <div class="mode-play-tag">انطلق الآن ⚡</div>
-                    </div>
-
-                    <div class="mode-card classic" id="start-classic-btn">
-                        <div>
-                            <div class="mode-icon">🌿</div>
-                            <h3>المود الكلاسيكي</h3>
-                            <p>رحلة هادئة وبسيطة من غير أي عقبات أو إضافات معقدة للاستمتاع الصافي.</p>
-                        </div>
-                        <div class="mode-play-tag">ابدأ اللعب 🎯</div>
-                    </div>
+                    <div class="mode-card adventure" id="open-adventure-btn"><div><div class="mode-icon">🗺️</div><h3>مراحل المغامرة (30 مرحلة)</h3><p>تحدَّ 30 مرحلة متدرجة الصعوبة لفتح أسرار السماء وإثبات مهاراتك القيادية.</p></div><div class="mode-play-tag">اختر المرحلة (1 - 30) 🚀</div></div>
+                    <div class="mode-card endless" id="start-endless-btn"><div><div class="mode-icon">♾️</div><h3>المود اللانهائي</h3><p>تحليق بلا حدود مع زيادة تدريجية في السرعة والصعوبة لتحطيم أعلى الأرقام القياسية.</p></div><div class="mode-play-tag">انطلق الآن ⚡</div></div>
+                    <div class="mode-card classic" id="start-classic-btn"><div><div class="mode-icon">🌿</div><h3>المود الكلاسيكي</h3><p>رحلة هادئة وبسيطة من غير أي عقبات أو إضافات معقدة للاستمتاع الصافي.</p></div><div class="mode-play-tag">ابدأ اللعب 🎯</div></div>
                 </div>
-
-                <div class="lobby-footer-actions">
-                    <button id="open-hangar-btn" class="hangar-btn">
-                        <span>🛩️ حظيرة الطائرات والمتجر (30 سكن غالي جداً)</span>
-                    </button>
-                </div>
+                <div class="lobby-footer-actions"><button id="open-hangar-btn" class="hangar-btn"><span>🛩️ حظيرة الطائرات والمتجر (30 سكن غالي جداً)</span></button></div>
             </div>
         </div>
     </div>
-
-    <!-- 3. نافذة الـ 30 مرحلة -->
     <div id="adventure-modal" class="overlay-screen hidden">
-        <div class="card wide">
-            <h2 class="game-title">🗺️ خريطة المراحل الـ 30</h2>
-            <p style="color: #475569; font-weight: 700;">أكمل كل مرحلة بجمع النجوم المطلوبة لفتح المرحلة التالية!</p>
-
-            <div class="stages-grid" id="stages-container"></div>
-
-            <button id="close-adventure-btn" class="btn-secondary">العودة إلى اللوبي 🏠</button>
-        </div>
+        <div class="card wide"><h2 class="game-title">🗺️ خريطة المراحل الـ 30</h2><p style="color: #475569; font-weight: 700;">أكمل كل مرحلة بجمع النجوم المطلوبة لفتح المرحلة التالية!</p><div class="stages-grid" id="stages-container"></div><button id="close-adventure-btn" class="btn-secondary">العودة إلى اللوبي 🏠</button></div>
     </div>
-
-    <!-- 4. متجر الـ 30 سكن -->
     <div id="hangar-modal" class="overlay-screen hidden">
-        <div class="card wide">
-            <h2 class="game-title">🛩️ متجر سكنات الطائرات الفاخرة (30 سكن)</h2>
-            <p style="color: #475569; font-weight: 700;">رصيدك الحالي: <strong id="hangar-stars-balance" style="color: #ea580c; font-size: 1.2rem;">0</strong> ⭐ (سكنات باهظة الثمن للأسطوريين فقط!)</p>
-
-            <div class="planes-grid" id="planes-shop-container"></div>
-
-            <button id="close-hangar-btn" class="btn-secondary">العودة إلى اللوبي 🏠</button>
-        </div>
+        <div class="card wide"><h2 class="game-title">🛩️ متجر سكنات الطائرات الفاخرة (30 سكن)</h2><p style="color: #475569; font-weight: 700;">رصيدك الحالي: <strong id="hangar-stars-balance" style="color: #ea580c; font-size: 1.2rem;">0</strong> ⭐</p><div class="planes-grid" id="planes-shop-container"></div><button id="close-hangar-btn" class="btn-secondary">العودة إلى اللوبي 🏠</button></div>
     </div>
-
-    <!-- 5. شاشة نهاية الجولة -->
     <div id="gameover-screen" class="overlay-screen hidden">
         <div class="card">
             <div id="end-emoji" style="font-size: 3.2rem; margin-bottom: 5px;">💥✈️</div>
             <h2 class="game-title" id="end-title" style="color: #dc2626; text-shadow: 2px 2px 0 #fecaca;">انتهت الرحلة!</h2>
             <p id="end-subtitle" style="color: #475569; font-weight: 700; margin-bottom: 8px;"></p>
             <div id="new-record-tag" class="new-record-badge hidden">🎉 رقم قياسي جديد! 🎉</div>
-
-            <div class="stats-box">
-                <div class="stat-item">
-                    <span class="stat-label">النجوم المجمعة</span>
-                    <span class="stat-value highlight" id="final-score">0</span>
-                </div>
-                <div style="width: 2px; background: #cbd5e1;"></div>
-                <div class="stat-item">
-                    <span class="stat-label">إجمالي رصيدك</span>
-                    <span class="stat-value" id="final-total-stars">0</span>
-                </div>
-            </div>
-
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
-                <button id="restart-btn" class="btn-primary">
-                    <span id="restart-btn-text">العب مرة أخرى</span>
-                    <span>🔄</span>
-                </button>
-                <button id="back-to-lobby-end-btn" class="btn-secondary" style="width: 100%; max-width: 260px; margin-top: 0;">
-                    <span>العودة للوبي الرئيسي</span>
-                    <span>🏠</span>
-                </button>
-            </div>
+            <div class="stats-box"><div class="stat-item"><span class="stat-label">النجوم المجمعة</span><span class="stat-value highlight" id="final-score">0</span></div><div style="width: 2px; background: #cbd5e1;"></div><div class="stat-item"><span class="stat-label">إجمالي رصيدك</span><span class="stat-value" id="final-total-stars">0</span></div></div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;"><button id="restart-btn" class="btn-primary"><span id="restart-btn-text">العب مرة أخرى</span><span>🔄</span></button><button id="back-to-lobby-end-btn" class="btn-secondary" style="width: 100%; max-width: 260px; margin-top: 0;"><span>العودة للوبي الرئيسي</span><span>🏠</span></button></div>
         </div>
     </div>
 </div>
-
 <script>
-/**
- * محرك الموسيقى التصويرية المدمج (Web Audio API - موسيقى هادئة وحماسية متواصلة بدون ملفات خارجية)
- */
-class BackgroundMusicEngine {
-    constructor() {
-        this.ctx = null;
-        this.isPlaying = false;
-        this.musicTimer = null;
-        this.noteIndex = 0;
-    }
-
-    init() {
-        if (!this.ctx) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioContext();
-        }
-        if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
-        }
-    }
-
-    toggle() {
-        this.init();
-        if (this.isPlaying) {
-            this.stop();
-            return false;
-        } else {
-            this.start();
-            return true;
-        }
-    }
-
-    start() {
-        if (this.isPlaying) return;
-        this.init();
-        this.isPlaying = true;
-        this.noteIndex = 0;
-
-        const melody = [
-            523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99,
-            659.25, 523.25, 587.33, 659.25, 523.25, 392.00, 440.00, 523.25
-        ];
-        const bass = [130.81, 196.00, 174.61, 196.00];
-        const tempoMs = 280;
-
-        const playStep = () => {
-            if (!this.isPlaying || !this.ctx) return;
-            const now = this.ctx.currentTime;
-            const freq = melody[this.noteIndex % melody.length];
-
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(2000, now);
-
-            gain.gain.setValueAtTime(0.12, now);
-            gain.gain.exponentialRampToValueAtTime(0.005, now + (tempoMs / 1000) * 0.85);
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(this.ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + (tempoMs / 1000));
-
-            if (this.noteIndex % 4 === 0) {
-                const bassOsc = this.ctx.createOscillator();
-                const bassGain = this.ctx.createGain();
-                const bassFreq = bass[(this.noteIndex / 4) % bass.length];
-
-                bassOsc.type = 'sine';
-                bassOsc.frequency.setValueAtTime(bassFreq, now);
-
-                bassGain.gain.setValueAtTime(0.18, now);
-                bassGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-
-                bassOsc.connect(bassGain);
-                bassGain.connect(this.ctx.destination);
-
-                bassOsc.start(now);
-                bassOsc.stop(now + 0.42);
-            }
-
-            this.noteIndex++;
-            this.musicTimer = setTimeout(playStep, tempoMs);
-        };
-
-        playStep();
-    }
-
-    stop() {
-        this.isPlaying = false;
-        if (this.musicTimer) {
-            clearTimeout(this.musicTimer);
-            this.musicTimer = null;
-        }
-    }
-}
-
+class BackgroundMusicEngine { constructor() { this.ctx = null; this.isPlaying = false; this.musicTimer = null; this.noteIndex = 0; } init() { if (!this.ctx) { const AudioContext = window.AudioContext || window.webkitAudioContext; this.ctx = new AudioContext(); } if (this.ctx.state === 'suspended') { this.ctx.resume(); } } toggle() { this.init(); if (this.isPlaying) { this.stop(); return false; } else { this.start(); return true; } } start() { if (this.isPlaying) return; this.init(); this.isPlaying = true; this.noteIndex = 0; const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25, 587.33, 659.25, 523.25, 392.00, 440.00, 523.25]; const bass = [130.81, 196.00, 174.61, 196.00]; const tempoMs = 280; const playStep = () => { if (!this.isPlaying || !this.ctx) return; const now = this.ctx.currentTime; const freq = melody[this.noteIndex % melody.length]; const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now); const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(2000, now); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.005, now + (tempoMs / 1000) * 0.85); osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + (tempoMs / 1000)); if (this.noteIndex % 4 === 0) { const bassOsc = this.ctx.createOscillator(); const bassGain = this.ctx.createGain(); const bassFreq = bass[(this.noteIndex / 4) % bass.length]; bassOsc.type = 'sine'; bassOsc.frequency.setValueAtTime(bassFreq, now); bassGain.gain.setValueAtTime(0.18, now); bassGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4); bassOsc.connect(bassGain); bassGain.connect(this.ctx.destination); bassOsc.start(now); bassOsc.stop(now + 0.42); } this.noteIndex++; this.musicTimer = setTimeout(playStep, tempoMs); }; playStep(); } stop() { this.isPlaying = false; if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; } } }
 const bgMusic = new BackgroundMusicEngine();
-
-/**
- * توليد 30 مرحلة مغامرة تدريجية الصعوبة
- */
-const ADVENTURE_STAGES = [];
-for (let i = 1; i <= 30; i++) {
-    ADVENTURE_STAGES.push({
-        id: i,
-        name: `المرحلة ${i}`,
-        goal: 10 + (i * 3),
-        speed: 4.2 + (i * 0.1),
-        spawnRate: Math.max(45, 105 - (i * 2)),
-        desc: `تحدي الأداء الجوي رقم ${i} في سماء المغامرات.`
-    });
-}
-
-/**
- * توليد 30 سكن طائرة باهظ الثمن بتصاميم وألوان فريدة
- */
-const PALETTES = [
-    { body: '#ffffff', stripe: '#ef4444', wing: '#facc15' },
-    { body: '#0284c7', stripe: '#38bdf8', wing: '#f97316' },
-    { body: '#facc15', stripe: '#b45309', wing: '#ffffff' },
-    { body: '#9333ea', stripe: '#c084fc', wing: '#38bdf8' },
-    { body: '#10b981', stripe: '#047857', wing: '#fef08a' },
-    { body: '#f43f5e', stripe: '#881337', wing: '#cbd5e1' },
-    { body: '#1e293b', stripe: '#64748b', wing: '#f59e0b' },
-    { body: '#0d9488', stripe: '#115e59', wing: '#fbcfe8' }
-];
-
-const PLANES_CATALOG = [];
-for (let i = 1; i <= 30; i++) {
-    const pal = PALETTES[(i - 1) % PALETTES.length];
-    const price = i === 1 ? 0 : i * 65; 
-    PLANES_CATALOG.push({
-        id: `plane_${i}`,
-        name: `طائرة أسطورية #${i}`,
-        price: price,
-        bodyColor: pal.body,
-        stripeColor: pal.stripe,
-        wingColor: pal.wing,
-        desc: `سكن ملكي فاره رقم ${i} يعكس قوة الطيار.`
-    });
-}
-
-class AccountManager {
-    constructor() {
-        this.storageKey = 'skyPlaneAccounts_v4';
-        this.activeKey = 'skyPlaneActiveUser_v4';
-        this.accounts = JSON.parse(localStorage.getItem(this.storageKey)) || {};
-        this.currentUser = localStorage.getItem(this.activeKey) || null;
-    }
-
-    saveAll() {
-        localStorage.setItem(this.storageKey, JSON.stringify(this.accounts));
-        if (this.currentUser) {
-            localStorage.setItem(this.activeKey, this.currentUser);
-        } else {
-            localStorage.removeItem(this.activeKey);
-        }
-    }
-
-    createOrLogin(name, avatar) {
-        const cleanName = name.trim();
-        if (!cleanName) return null;
-
-        if (!this.accounts[cleanName]) {
-            this.accounts[cleanName] = {
-                name: cleanName,
-                avatar: avatar || '👨‍✈️',
-                stars: 50,
-                highScore: 0,
-                unlockedStage: 1,
-                ownedPlanes: ['plane_1'],
-                equippedPlane: 'plane_1'
-            };
-        } else if (avatar) {
-            this.accounts[cleanName].avatar = avatar;
-        }
-
-        this.currentUser = cleanName;
-        this.saveAll();
-        return this.getActiveAccount();
-    }
-
-    loginExisting(name) {
-        if (this.accounts[name]) {
-            this.currentUser = name;
-            this.saveAll();
-            return this.getActiveAccount();
-        }
-        return null;
-    }
-
-    logout() {
-        this.currentUser = null;
-        this.saveAll();
-    }
-
-    getActiveAccount() {
-        if (!this.currentUser || !this.accounts[this.currentUser]) {
-            const allNames = Object.keys(this.accounts);
-            if (allNames.length > 0) {
-                this.currentUser = allNames[0];
-                this.saveAll();
-                return this.accounts[this.currentUser];
-            }
-            return null;
-        }
-        return this.accounts[this.currentUser];
-    }
-
-    addStars(amount) {
-        const acc = this.getActiveAccount();
-        if (!acc) return;
-        acc.stars += amount;
-        this.saveAll();
-    }
-
-    updateHighScore(score) {
-        const acc = this.getActiveAccount();
-        if (!acc) return false;
-        if (score > acc.highScore) {
-            acc.highScore = score;
-            this.saveAll();
-            return true;
-        }
-        return false;
-    }
-
-    completeStage(stageId) {
-        const acc = this.getActiveAccount();
-        if (!acc) return;
-        if (stageId >= acc.unlockedStage && stageId < ADVENTURE_STAGES.length) {
-            acc.unlockedStage = stageId + 1;
-            this.saveAll();
-        }
-    }
-
-    buyOrEquipPlane(planeId) {
-        const acc = this.getActiveAccount();
-        const planeInfo = PLANES_CATALOG.find(p => p.id === planeId);
-        if (!acc || !planeInfo) return { ok: false, msg: 'خطأ في البيانات' };
-
-        if (acc.ownedPlanes.includes(planeId)) {
-            acc.equippedPlane = planeId;
-            this.saveAll();
-            return { ok: true, msg: `تم تجهيز ${planeInfo.name}! ✈️` };
-        }
-
-        if (acc.stars >= planeInfo.price) {
-            acc.stars -= planeInfo.price;
-            acc.ownedPlanes.push(planeId);
-            acc.equippedPlane = planeId;
-            this.saveAll();
-            return { ok: true, msg: `مبروك! اشتريت وجهزت ${planeInfo.name} 🎉` };
-        } else {
-            return { ok: false, msg: `سعرها غالي جداً! تحتاج إلى ${planeInfo.price - acc.stars} نجمة إضافية ⭐` };
-        }
-    }
-}
-
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const accountMgr = new AccountManager();
-
-const hud = document.getElementById('hud');
-const scoreDisplay = document.getElementById('score-display');
-const goalDisplay = document.getElementById('goal-display');
-const hudGoalBadge = document.getElementById('hud-goal-badge');
-const hudModeLabel = document.getElementById('hud-mode-label');
-
-const authScreen = document.getElementById('auth-screen');
-const lobbyScreen = document.getElementById('lobby-screen');
-const adventureModal = document.getElementById('adventure-modal');
-const hangarModal = document.getElementById('hangar-modal');
-const gameoverScreen = document.getElementById('gameover-screen');
-const touchHint = document.getElementById('touch-hint');
-const toastMsg = document.getElementById('toast-msg');
-
-let screenState = 'AUTH';
-let currentGameMode = 'ENDLESS';
-let currentStageData = ADVENTURE_STAGES[0];
-
-let score = 0;
-let gameSpeed = 4.5;
-let frameCount = 0;
-let isPressingUp = false;
-let isPressingDown = false;
-let shakeTimer = 0;
-
-const plane = {
-    x: 100,
-    y: 250,
-    width: 68,
-    height: 36,
-    velocityY: 0,
-    gravity: 0.38,
-    lift: -0.78,
-    maxFallSpeed: 8.5,
-    maxRiseSpeed: -8.5,
-    angle: 0,
-    propellerAngle: 0
-};
-
-let bgClouds = [];
-let stars = [];
-let obstacles = [];
-let particles = [];
-let floatingTexts = [];
-
-function showToast(text) {
-    toastMsg.textContent = text;
-    toastMsg.classList.add('show');
-    setTimeout(() => {
-        toastMsg.classList.remove('show');
-    }, 2800);
-}
-
-function hideAllScreens() {
-    authScreen.classList.add('hidden');
-    lobbyScreen.classList.add('hidden');
-    adventureModal.classList.add('hidden');
-    hangarModal.classList.add('hidden');
-    gameoverScreen.classList.add('hidden');
-    hud.classList.add('hidden');
-}
-
-function enterLobby() {
-    const acc = accountMgr.getActiveAccount();
-    if (!acc) {
-        screenState = 'AUTH';
-        hideAllScreens();
-        authScreen.classList.remove('hidden');
-        return;
-    }
-
-    screenState = 'LOBBY';
-    hideAllScreens();
-    lobbyScreen.classList.remove('hidden');
-
-    document.getElementById('lobby-avatar').textContent = acc.avatar;
-    document.getElementById('lobby-username').textContent = acc.name;
-    const calcLevel = Math.floor(acc.stars / 30) + acc.unlockedStage;
-    document.getElementById('lobby-level').textContent = `المستوى ${calcLevel}`;
-    document.getElementById('lobby-highscore').textContent = acc.highScore;
-    document.getElementById('lobby-stars').textContent = acc.stars;
-}
-
-let selectedAvatar = '👨‍✈️';
-document.querySelectorAll('.avatar-option').forEach(opt => {
-    opt.addEventListener('click', () => {
-        document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
-        opt.classList.add('selected');
-        selectedAvatar = opt.dataset.avatar;
-    });
-});
-
-document.getElementById('create-account-btn').addEventListener('click', () => {
-    const nameInput = document.getElementById('pilot-name-input').value;
-    if (!nameInput.trim()) {
-        showToast('من فضلك اكتب اسم الطيار أولاً! ✈️');
-        return;
-    }
-    accountMgr.createOrLogin(nameInput, selectedAvatar);
-    showToast(`أهلاً بك يا كابتن ${nameInput.trim()}! 🎉`);
-    enterLobby();
-});
-
-document.getElementById('switch-account-btn').addEventListener('click', () => {
-    accountMgr.logout();
-    showToast('قم بإنشاء حساب جديد');
-    screenState = 'AUTH';
-    hideAllScreens();
-    authScreen.classList.remove('hidden');
-});
-
-function handleMusicToggle() {
-    const isPlaying = bgMusic.toggle();
-    const btnText = isPlaying ? '🎵' : '🔇';
-    document.getElementById('lobby-music-btn').textContent = btnText;
-    document.getElementById('hud-music-btn').textContent = btnText;
-    showToast(isPlaying ? 'تم تشغيل الموسيقى التصويرية 🎵' : 'تم إيقاف الموسيقى 🔇');
-}
-
-document.getElementById('lobby-music-btn').addEventListener('click', handleMusicToggle);
-document.getElementById('hud-music-btn').addEventListener('click', handleMusicToggle);
-
-document.getElementById('hud-lobby-btn').addEventListener('click', () => {
-    enterLobby();
-});
-
-document.getElementById('open-adventure-btn').addEventListener('click', () => {
-    renderAdventureStages();
-    adventureModal.classList.remove('hidden');
-});
-
-document.getElementById('close-adventure-btn').addEventListener('click', () => {
-    adventureModal.classList.add('hidden');
-});
-
-function renderAdventureStages() {
-    const acc = accountMgr.getActiveAccount();
-    const container = document.getElementById('stages-container');
-    container.innerHTML = '';
-
-    ADVENTURE_STAGES.forEach(stage => {
-        const isLocked = stage.id > acc.unlockedStage;
-        const isCompleted = stage.id < acc.unlockedStage;
-
-        const card = document.createElement('div');
-        card.className = `stage-card ${isLocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`;
-        card.innerHTML = `
-            <div style="font-size: 1.8rem; margin-bottom: 2px;">${isLocked ? '🔒' : '⭐'}</div>
-            <div style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">المرحلة ${stage.id}</div>
-            <div style="background: #fef9c3; color: #854d0e; font-weight: 800; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-top: 6px; display: inline-block;">
-                الهدف: ${stage.goal} ${isCompleted ? '✅' : ''}
-            </div>
-        `;
-
-        if (!isLocked) {
-            card.onclick = () => {
-                adventureModal.classList.add('hidden');
-                startGame('ADVENTURE', stage);
-            };
-        } else {
-            card.onclick = () => showToast('أكمل المرحلة السابقة لفتح هذه المرحلة! 🔒');
-        }
-        container.appendChild(card);
-    });
-}
-
-document.getElementById('open-hangar-btn').addEventListener('click', () => {
-    renderHangarShop();
-    hangarModal.classList.remove('hidden');
-});
-
-document.getElementById('close-hangar-btn').addEventListener('click', () => {
-    hangarModal.classList.add('hidden');
-    enterLobby();
-});
-
-function renderHangarShop() {
-    const acc = accountMgr.getActiveAccount();
-    document.getElementById('hangar-stars-balance').textContent = acc.stars;
-    const container = document.getElementById('planes-shop-container');
-    container.innerHTML = '';
-
-    PLANES_CATALOG.forEach(p => {
-        const isOwned = acc.ownedPlanes.includes(p.id);
-        const isEquipped = acc.equippedPlane === p.id;
-
-        const card = document.createElement('div');
-        card.className = `plane-shop-card ${isEquipped ? 'equipped' : ''}`;
-
-        let btnHtml = '';
-        if (isEquipped) {
-            btnHtml = `<button class="btn-secondary" style="background:#22c55e; color:#fff; width:100%; margin:0;">مُجهّزة حالياً ✅</button>`;
-        } else if (isOwned) {
-            btnHtml = `<button class="btn-primary" style="font-size:0.95rem; padding:6px 12px; width:100%;">اختيار الطائرة ✈️</button>`;
-        } else {
-            btnHtml = `<button class="btn-primary" style="font-size:0.95rem; padding:6px 12px; width:100%;">شراء بـ ${p.price} ⭐</button>`;
-        }
-
-        card.innerHTML = `
-            <div>
-                <div style="width: 58px; height: 30px; background: ${p.bodyColor}; border: 3px solid #0284c7; border-radius: 99px; margin: 0 auto 8px; display:flex; align-items:center; justify-content:center;">
-                    <div style="width: 36px; height: 5px; background: ${p.stripeColor}; border-radius: 4px;"></div>
-                </div>
-                <h4 style="font-weight: 900; color: #0f172a; font-size: 1rem;">${p.name}</h4>
-                <p style="font-size: 0.78rem; color: #475569; margin-top: 3px;">${p.desc}</p>
-            </div>
-            <div>${btnHtml}</div>
-        `;
-
-        const actionBtn = card.querySelector('button');
-        if (!isEquipped) {
-            actionBtn.onclick = () => {
-                const res = accountMgr.buyOrEquipPlane(p.id);
-                showToast(res.msg);
-                if (res.ok) {
-                    renderHangarShop();
-                }
-            };
-        }
-
-        container.appendChild(card);
-    });
-}
-
-document.getElementById('start-endless-btn').addEventListener('click', () => {
-    startGame('ENDLESS');
-});
-
-document.getElementById('start-classic-btn').addEventListener('click', () => {
-    startGame('CLASSIC');
-});
-
-document.getElementById('restart-btn').addEventListener('click', () => {
-    startGame(currentGameMode, currentStageData);
-});
-
-document.getElementById('back-to-lobby-end-btn').addEventListener('click', () => {
-    enterLobby();
-});
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    plane.x = Math.min(Math.max(canvas.width * 0.16, 70), 180);
-    if (screenState !== 'PLAYING') {
-        plane.y = canvas.height * 0.45;
-    }
-}
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-
-function initBackgroundElements() {
-    bgClouds = [];
-    const cloudCount = Math.max(6, Math.floor(canvas.width / 220));
-    for (let i = 0; i < cloudCount; i++) {
-        bgClouds.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * (canvas.height * 0.85),
-            scale: 0.5 + Math.random() * 0.8,
-            speed: 0.5 + Math.random() * 1.2,
-            opacity: 0.4 + Math.random() * 0.4
-        });
-    }
-}
+const ADVENTURE_STAGES = []; for (let i = 1; i <= 30; i++) { ADVENTURE_STAGES.push({ id: i, name: `المرحلة ${i}`, goal: 10 + (i * 3), speed: 4.2 + (i * 0.1), spawnRate: Math.max(45, 105 - (i * 2)), desc: `تحدي الأداء الجوي رقم ${i} في سماء المغامرات.` }); }
+const PALETTES = [{ body: '#ffffff', stripe: '#ef4444', wing: '#facc15' }, { body: '#0284c7', stripe: '#38bdf8', wing: '#f97316' }, { body: '#facc15', stripe: '#b45309', wing: '#ffffff' }, { body: '#9333ea', stripe: '#c084fc', wing: '#38bdf8' }, { body: '#10b981', stripe: '#047857', wing: '#fef08a' }, { body: '#f43f5e', stripe: '#881337', wing: '#cbd5e1' }, { body: '#1e293b', stripe: '#64748b', wing: '#f59e0b' }, { body: '#0d9488', stripe: '#115e59', wing: '#fbcfe8' }];
+const PLANES_CATALOG = []; for (let i = 1; i <= 30; i++) { const pal = PALETTES[(i - 1) % PALETTES.length]; const price = i === 1 ? 0 : i * 65; PLANES_CATALOG.push({ id: `plane_${i}`, name: `طائرة أسطورية #${i}`, price: price, bodyColor: pal.body, stripeColor: pal.stripe, wingColor: pal.wing, desc: `سكن ملكي فاره رقم ${i} يعكس قوة الطيار.` }); }
+class AccountManager { constructor() { this.storageKey = 'skyPlaneAccounts_v4'; this.activeKey = 'skyPlaneActiveUser_v4'; this.accounts = JSON.parse(localStorage.getItem(this.storageKey)) || {}; this.currentUser = localStorage.getItem(this.activeKey) || null; } saveAll() { localStorage.setItem(this.storageKey, JSON.stringify(this.accounts)); if (this.currentUser) { localStorage.setItem(this.activeKey, this.currentUser); } else { localStorage.removeItem(this.activeKey); } } createOrLogin(name, avatar) { const cleanName = name.trim(); if (!cleanName) return null; if (!this.accounts[cleanName]) { this.accounts[cleanName] = { name: cleanName, avatar: avatar || '👨‍✈️', stars: 50, highScore: 0, unlockedStage: 1, ownedPlanes: ['plane_1'], equippedPlane: 'plane_1' }; } else if (avatar) { this.accounts[cleanName].avatar = avatar; } this.currentUser = cleanName; this.saveAll(); return this.getActiveAccount(); } loginExisting(name) { if (this.accounts[name]) { this.currentUser = name; this.saveAll(); return this.getActiveAccount(); } return null; } logout() { this.currentUser = null; this.saveAll(); } getActiveAccount() { if (!this.currentUser || !this.accounts[this.currentUser]) { const allNames = Object.keys(this.accounts); if (allNames.length > 0) { this.currentUser = allNames[0]; this.saveAll(); return this.accounts[this.currentUser]; } return null; } return this.accounts[this.currentUser]; } addStars(amount) { const acc = this.getActiveAccount(); if (!acc) return; acc.stars += amount; this.saveAll(); } updateHighScore(score) { const acc = this.getActiveAccount(); if (!acc) return false; if (score > acc.highScore) { acc.highScore = score; this.saveAll(); return true; } return false; } completeStage(stageId) { const acc = this.getActiveAccount(); if (!acc) return; if (stageId >= acc.unlockedStage && stageId < ADVENTURE_STAGES.length) { acc.unlockedStage = stageId + 1; this.saveAll(); } } buyOrEquipPlane(planeId) { const acc = this.getActiveAccount(); const planeInfo = PLANES_CATALOG.find(p => p.id === planeId); if (!acc || !planeInfo) return { ok: false, msg: 'خطأ في البيانات' }; if (acc.ownedPlanes.includes(planeId)) { acc.equippedPlane = planeId; this.saveAll(); return { ok: true, msg: `تم تجهيز ${planeInfo.name}! ✈️` }; } if (acc.stars >= planeInfo.price) { acc.stars -= planeInfo.price; acc.ownedPlanes.push(planeId); acc.equippedPlane = planeId; this.saveAll(); return { ok: true, msg: `مبروك! اشتريت وجهزت ${planeInfo.name} 🎉` }; } else { return { ok: false, msg: `سعرها غالي جداً! تحتاج إلى ${planeInfo.price - acc.stars} نجمة إضافية ⭐` }; } } }
+const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d'); const accountMgr = new AccountManager();
+const hud = document.getElementById('hud'); const scoreDisplay = document.getElementById('score-display'); const goalDisplay = document.getElementById('goal-display'); const hudGoalBadge = document.getElementById('hud-goal-badge'); const hudModeLabel = document.getElementById('hud-mode-label');
+const authScreen = document.getElementById('auth-screen'); const lobbyScreen = document.getElementById('lobby-screen'); const adventureModal = document.getElementById('adventure-modal'); const hangarModal = document.getElementById('hangar-modal'); const gameoverScreen = document.getElementById('gameover-screen'); const touchHint = document.getElementById('touch-hint'); const toastMsg = document.getElementById('toast-msg');
+let screenState = 'AUTH'; let currentGameMode = 'ENDLESS'; let currentStageData = ADVENTURE_STAGES[0]; let score = 0; let gameSpeed = 4.5; let frameCount = 0; let isPressingUp = false; let isPressingDown = false; let shakeTimer = 0;
+const plane = { x: 100, y: 250, width: 68, height: 36, velocityY: 0, gravity: 0.38, lift: -0.78, maxFallSpeed: 8.5, maxRiseSpeed: -8.5, angle: 0, propellerAngle: 0 };
+let bgClouds = []; let stars = []; let obstacles = []; let particles = []; let floatingTexts = [];
+function showToast(text) { toastMsg.textContent = text; toastMsg.classList.add('show'); setTimeout(() => { toastMsg.classList.remove('show'); }, 2800); }
+function hideAllScreens() { authScreen.classList.add('hidden'); lobbyScreen.classList.add('hidden'); adventureModal.classList.add('hidden'); hangarModal.classList.add('hidden'); gameoverScreen.classList.add('hidden'); hud.classList.add('hidden'); }
+function enterLobby() { const acc = accountMgr.getActiveAccount(); if (!acc) { screenState = 'AUTH'; hideAllScreens(); authScreen.classList.remove('hidden'); return; } screenState = 'LOBBY'; hideAllScreens(); lobbyScreen.classList.remove('hidden'); document.getElementById('lobby-avatar').textContent = acc.avatar; document.getElementById('lobby-username').textContent = acc.name; const calcLevel = Math.floor(acc.stars / 30) + acc.unlockedStage; document.getElementById('lobby-level').textContent = `المستوى ${calcLevel}`; document.getElementById('lobby-highscore').textContent = acc.highScore; document.getElementById('lobby-stars').textContent = acc.stars; }
+let selectedAvatar = '👨‍✈️'; document.querySelectorAll('.avatar-option').forEach(opt => { opt.addEventListener('click', () => { document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected')); opt.classList.add('selected'); selectedAvatar = opt.dataset.avatar; }); });
+document.getElementById('create-account-btn').addEventListener('click', () => { const nameInput = document.getElementById('pilot-name-input').value; if (!nameInput.trim()) { showToast('من فضلك اكتب اسم الطيار أولاً! ✈️'); return; } accountMgr.createOrLogin(nameInput, selectedAvatar); showToast(`أهلاً بك يا كابتن ${nameInput.trim()}! 🎉`); enterLobby(); });
+document.getElementById('switch-account-btn').addEventListener('click', () => { accountMgr.logout(); showToast('قم بإنشاء حساب جديد'); screenState = 'AUTH'; hideAllScreens(); authScreen.classList.remove('hidden'); });
+function handleMusicToggle() { const isPlaying = bgMusic.toggle(); const btnText = isPlaying ? '🎵' : '🔇'; document.getElementById('lobby-music-btn').textContent = btnText; document.getElementById('hud-music-btn').textContent = btnText; showToast(isPlaying ? 'تم تشغيل الموسيقى التصويرية 🎵' : 'تم إيقاف الموسيقى 🔇'); }
+document.getElementById('lobby-music-btn').addEventListener('click', handleMusicToggle); document.getElementById('hud-music-btn').addEventListener('click', handleMusicToggle);
+document.getElementById('hud-lobby-btn').addEventListener('click', () => { enterLobby(); });
+document.getElementById('open-adventure-btn').addEventListener('click', () => { renderAdventureStages(); adventureModal.classList.remove('hidden'); });
+document.getElementById('close-adventure-btn').addEventListener('click', () => { adventureModal.classList.add('hidden'); });
+function renderAdventureStages() { const acc = accountMgr.getActiveAccount(); const container = document.getElementById('stages-container'); container.innerHTML = ''; ADVENTURE_STAGES.forEach(stage => { const isLocked = stage.id > acc.unlockedStage; const isCompleted = stage.id < acc.unlockedStage; const card = document.createElement('div'); card.className = `stage-card ${isLocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`; card.innerHTML = `<div style="font-size: 1.8rem; margin-bottom: 2px;">${isLocked ? '🔒' : '⭐'}</div><div style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">المرحلة ${stage.id}</div><div style="background: #fef9c3; color: #854d0e; font-weight: 800; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-top: 6px; display: inline-block;">الهدف: ${stage.goal} ${isCompleted ? '✅' : ''}</div>`; if (!isLocked) { card.onclick = () => { adventureModal.classList.add('hidden'); startGame('ADVENTURE', stage); }; } else { card.onclick = () => showToast('أكمل المرحلة السابقة لفتح هذه المرحلة! 🔒'); } container.appendChild(card); }); }
+document.getElementById('open-hangar-btn').addEventListener('click', () => { renderHangarShop(); hangarModal.classList.remove('hidden'); });
+document.getElementById('close-hangar-btn').addEventListener('click', () => { hangarModal.classList.add('hidden'); enterLobby(); });
+function renderHangarShop() { const acc = accountMgr.getActiveAccount(); document.getElementById('hangar-stars-balance').textContent = acc.stars; const container = document.getElementById('planes-shop-container'); container.innerHTML = ''; PLANES_CATALOG.forEach(p => { const isOwned = acc.ownedPlanes.includes(p.id); const isEquipped = acc.equippedPlane === p.id; const card = document.createElement('div'); card.className = `plane-shop-card ${isEquipped ? 'equipped' : ''}`; let btnHtml = ''; if (isEquipped) { btnHtml = `<button class="btn-secondary" style="background:#22c55e; color:#fff; width:100%; margin:0;">مُجهّزة حالياً ✅</button>`; } else if (isOwned) { btnHtml = `<button class="btn-primary" style="font-size:0.95rem; padding:6px 12px; width:100%;">اختيار الطائرة ✈️</button>`; } else { btnHtml = `<button class="btn-primary" style="font-size:0.95rem; padding:6px 12px; width:100%;">شراء بـ ${p.price} ⭐</button>`; } card.innerHTML = `<div><div style="width: 58px; height: 30px; background: ${p.bodyColor}; border: 3px solid #0284c7; border-radius: 99px; margin: 0 auto 8px; display:flex; align-items:center; justify-content:center;"><div style="width: 36px; height: 5px; background: ${p.stripeColor}; border-radius: 4px;"></div></div><h4 style="font-weight: 900; color: #0f172a; font-size: 1rem;">${p.name}</h4><p style="font-size: 0.78rem; color: #475569; margin-top: 3px;">${p.desc}</p></div><div>${btnHtml}</div>`; const actionBtn = card.querySelector('button'); if (!isEquipped) { actionBtn.onclick = () => { const res = accountMgr.buyOrEquipPlane(p.id); showToast(res.msg); if (res.ok) { renderHangarShop(); } }; } container.appendChild(card); }); }
+document.getElementById('start-endless-btn').addEventListener('click', () => { startGame('ENDLESS'); });
+document.getElementById('start-classic-btn').addEventListener('click', () => { startGame('CLASSIC'); });
+document.getElementById('restart-btn').addEventListener('click', () => { startGame(currentGameMode, currentStageData); });
+document.getElementById('back-to-lobby-end-btn').addEventListener('click', () => { enterLobby(); });
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; plane.x = Math.min(Math.max(canvas.width * 0.16, 70), 180); if (screenState !== 'PLAYING') { plane.y = canvas.height * 0.45; } }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+function initBackgroundElements() { bgClouds = []; const cloudCount = Math.max(6, Math.floor(canvas.width / 220)); for (let i = 0; i < cloudCount; i++) { bgClouds.push({ x: Math.random() * canvas.width, y: Math.random() * (canvas.height * 0.85), scale: 0.5 + Math.random() * 0.8, speed: 0.5 + Math.random() * 1.2, opacity: 0.4 + Math.random() * 0.4 }); } }
 initBackgroundElements();
-
-function handleInputStart(e) {
-    if (e.target.closest('button')) return;
-    if (screenState !== 'PLAYING') return;
-    isPressingUp = true;
-}
-function handleInputEnd() {
-    isPressingUp = false;
-}
-
-window.addEventListener('mousedown', handleInputStart);
-window.addEventListener('mouseup', handleInputEnd);
-window.addEventListener('touchstart', (e) => {
-    if (!e.target.closest('button')) handleInputStart(e);
-}, { passive: true });
-window.addEventListener('touchend', handleInputEnd);
-
-window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        if (screenState === 'PLAYING') isPressingUp = true;
-    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-        isPressingDown = true;
-    }
-});
-
-window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-        isPressingUp = false;
-    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
-        isPressingDown = false;
-    }
-});
-
-function startGame(mode = 'ENDLESS', stageObj = null) {
-    currentGameMode = mode;
-    if (stageObj) currentStageData = stageObj;
-
-    screenState = 'PLAYING';
-    hideAllScreens();
-    hud.classList.remove('hidden');
-
-    score = 0;
-    frameCount = 0;
-    isPressingUp = false;
-    isPressingDown = false;
-
-    if (mode === 'ADVENTURE') {
-        gameSpeed = currentStageData.speed;
-        hudModeLabel.textContent = `🗺️ مرحلة ${currentStageData.id}:`;
-        hudGoalBadge.classList.remove('hidden');
-        goalDisplay.textContent = currentStageData.goal;
-    } else if (mode === 'CLASSIC') {
-        gameSpeed = 4.2;
-        hudModeLabel.textContent = '⭐ النجوم:';
-        hudGoalBadge.classList.add('hidden');
-    } else {
-        gameSpeed = Math.max(4.6, canvas.width * 0.0045);
-        hudModeLabel.textContent = '⭐ النقاط:';
-        hudGoalBadge.classList.add('hidden');
-    }
-
-    scoreDisplay.textContent = '0';
-    plane.y = canvas.height * 0.45;
-    plane.velocityY = -3;
-    plane.angle = 0;
-
-    stars = [];
-    obstacles = [];
-    particles = [];
-    floatingTexts = [];
-
-    touchHint.style.opacity = '1';
-    setTimeout(() => { touchHint.style.opacity = '0'; }, 3200);
-}
-
-function finishRound(isVictory = false) {
-    if (screenState === 'GAMEOVER') return;
-    screenState = 'GAMEOVER';
-
-    const acc = accountMgr.getActiveAccount();
-    accountMgr.addStars(score);
-
-    let isNewRecord = false;
-    if (currentGameMode === 'ENDLESS' || currentGameMode === 'CLASSIC') {
-        isNewRecord = accountMgr.updateHighScore(score);
-    }
-
-    const endEmoji = document.getElementById('end-emoji');
-    const endTitle = document.getElementById('end-title');
-    const endSubtitle = document.getElementById('end-subtitle');
-    const restartBtnText = document.getElementById('restart-btn-text');
-
-    if (isVictory) {
-        accountMgr.completeStage(currentStageData.id);
-        endEmoji.textContent = '🏆✈️🎉';
-        endTitle.textContent = 'مبروك! اجتزت المرحلة بنجاح!';
-        endTitle.style.color = '#16a34a';
-        endTitle.style.textShadow = '2px 2px 0 #bbf7d0';
-        endSubtitle.textContent = `أتممت المرحلة ${currentStageData.id} وجمعت ${score} نجمة!`;
-
-        if (currentStageData.id < ADVENTURE_STAGES.length) {
-            restartBtnText.textContent = 'المرحلة التالية 🚀';
-            currentStageData = ADVENTURE_STAGES[currentStageData.id];
-        } else {
-            restartBtnText.textContent = 'إعادة المرحلة 👑';
-        }
-    } else {
-        shakeTimer = 18;
-        for (let i = 0; i < 35; i++) {
-            particles.push({
-                x: plane.x + plane.width / 2,
-                y: plane.y + plane.height / 2,
-                vx: (Math.random() - 0.5) * 12,
-                vy: (Math.random() - 0.5) * 12,
-                size: 4 + Math.random() * 8,
-                color: ['#ef4444', '#f97316', '#facc15', '#ffffff'][Math.floor(Math.random() * 4)],
-                life: 1.0
-            });
-        }
-        endEmoji.textContent = '💥✈️';
-        endTitle.textContent = 'انتهت الرحلة!';
-        endTitle.style.color = '#dc2626';
-        endTitle.style.textShadow = '2px 2px 0 #fecaca';
-        endSubtitle.textContent = 'تمت إضافة جميع النجوم إلى رصيدك!';
-        restartBtnText.textContent = 'العب مرة أخرى';
-    }
-
-    setTimeout(() => {
-        hud.classList.add('hidden');
-        document.getElementById('final-score').textContent = score;
-        document.getElementById('final-total-stars').textContent = acc ? acc.stars : score;
-        const recTag = document.getElementById('new-record-tag');
-        if (isNewRecord) recTag.classList.remove('hidden');
-        else recTag.classList.add('hidden');
-
-        gameoverScreen.classList.remove('hidden');
-    }, isVictory ? 250 : 550);
-}
-
-function spawnStar() {
-    const margin = 70;
-    const y = margin + Math.random() * (canvas.height - margin * 2);
-    stars.push({
-        x: canvas.width + 40,
-        y: y,
-        radius: 18,
-        bobOffset: Math.random() * Math.PI * 2
-    });
-}
-
-function spawnObstacle() {
-    const margin = 65;
-    const y = margin + Math.random() * (canvas.height - margin * 2);
-    const types = ['storm', 'balloon', 'bird'];
-    const type = types[Math.floor(Math.random() * types.length)];
-
-    if (type === 'storm') {
-        obstacles.push({
-            type: 'storm',
-            x: canvas.width + 60,
-            y: y,
-            width: 85,
-            height: 52,
-            speedMult: 1.0,
-            lightningTimer: Math.random() * 60
-        });
-    } else if (type === 'balloon') {
-        const colors = ['#ec4899', '#8b5cf6', '#10b981', '#f59e0b'];
-        obstacles.push({
-            type: 'balloon',
-            x: canvas.width + 60,
-            y: y,
-            width: 54,
-            height: 72,
-            speedMult: 0.85,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            floatPhase: Math.random() * Math.PI * 2
-        });
-    } else {
-        obstacles.push({
-            type: 'bird',
-            x: canvas.width + 50,
-            y: y,
-            width: 46,
-            height: 30,
-            speedMult: 1.35,
-            wingPhase: 0
-        });
-    }
-}
-
-function drawSkyAndSun() {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    skyGrad.addColorStop(0, '#0284c7');
-    skyGrad.addColorStop(0.55, '#38bdf8');
-    skyGrad.addColorStop(1, '#bae6fd');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const sunX = canvas.width - 110;
-    const sunY = 95;
-    const sunPulse = Math.sin(frameCount * 0.03) * 6;
-
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, 95 + sunPulse);
-    sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
-    sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
-    ctx.fillStyle = sunGlow;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 95 + sunPulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 40, 0, Math.PI * 2);
-    ctx.fill();
-}
-
-function drawCloudShape(x, y, scale, color, opacity = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = opacity;
-    ctx.fillStyle = color;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 28, 0, Math.PI * 2);
-    ctx.arc(25, -10, 34, 0, Math.PI * 2);
-    ctx.arc(55, 0, 26, 0, Math.PI * 2);
-    ctx.arc(28, 12, 28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-}
-
-function drawPlane() {
-    const acc = accountMgr.getActiveAccount();
-    const planeSkin = PLANES_CATALOG.find(p => p.id === (acc?.equippedPlane || 'plane_1')) || PLANES_CATALOG[0];
-
-    ctx.save();
-    ctx.translate(plane.x + plane.width / 2, plane.y + plane.height / 2);
-    ctx.rotate(plane.angle);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-    ctx.beginPath();
-    ctx.ellipse(0, 22, 30, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = planeSkin.stripeColor;
-    ctx.beginPath();
-    ctx.moveTo(-28, 0);
-    ctx.lineTo(-38, -18);
-    ctx.lineTo(-20, -18);
-    ctx.lineTo(-14, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = planeSkin.bodyColor;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#0284c7';
-    ctx.stroke();
-
-    ctx.fillStyle = planeSkin.stripeColor;
-    ctx.beginPath();
-    ctx.roundRect(-26, -3, 52, 7, 4);
-    ctx.fill();
-
-    ctx.fillStyle = planeSkin.stripeColor;
-    ctx.beginPath();
-    ctx.arc(31, 0, 9, -Math.PI / 2, Math.PI / 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(8, -8, 11, Math.PI, 0);
-    ctx.fill();
-    ctx.strokeStyle = '#0369a1';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-    ctx.beginPath();
-    ctx.ellipse(6, -12, 5, 2.5, -0.3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = planeSkin.wingColor;
-    ctx.beginPath();
-    ctx.ellipse(-2, 6, 16, 6, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#ca8a04';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    plane.propellerAngle += 0.65;
-    const propHeight = Math.abs(Math.sin(plane.propellerAngle)) * 22 + 4;
-    ctx.fillStyle = '#334155';
-    ctx.beginPath();
-    ctx.roundRect(39, -propHeight / 2, 4, propHeight, 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-function drawStar(star) {
-    ctx.save();
-    const bobY = Math.sin(frameCount * 0.08 + star.bobOffset) * 5;
-    ctx.translate(star.x, star.y + bobY);
-    ctx.rotate(Math.sin(frameCount * 0.05 + star.bobOffset) * 0.2);
-
-    ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-    ctx.beginPath();
-    ctx.arc(0, 0, star.radius + 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-        const outerAngle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-        const innerAngle = outerAngle + (2 * Math.PI) / 5;
-        const ox = Math.cos(outerAngle) * star.radius;
-        const oy = Math.sin(outerAngle) * star.radius;
-        const ix = Math.cos(innerAngle) * (star.radius * 0.48);
-        const iy = Math.sin(innerAngle) * (star.radius * 0.48);
-        if (i === 0) ctx.moveTo(ox, oy);
-        else ctx.lineTo(ox, oy);
-        ctx.lineTo(ix, iy);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-}
-
-function drawObstacle(obs) {
-    ctx.save();
-    ctx.translate(obs.x, obs.y);
-
-    if (obs.type === 'storm') {
-        drawCloudShape(-25, 0, 1.15, '#475569', 0.98);
-        drawCloudShape(-15, -5, 0.95, '#334155', 0.9);
-    } else if (obs.type === 'balloon') {
-        const floatY = Math.sin(frameCount * 0.05 + obs.floatPhase) * 6;
-        ctx.translate(0, floatY);
-
-        ctx.fillStyle = obs.color;
-        ctx.beginPath();
-        ctx.arc(0, -8, 26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-    } else if (obs.type === 'bird') {
-        obs.wingPhase += 0.25;
-        const wingY = Math.sin(obs.wingPhase) * 12;
-
-        ctx.fillStyle = '#7c2d12';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#9a3412';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-2, -2);
-        ctx.quadraticCurveTo(6, -15 + wingY, 14, -4 + wingY);
-        ctx.stroke();
-    }
-    ctx.restore();
-}
-
-function update() {
-    frameCount++;
-
-    bgClouds.forEach(c => {
-        c.x -= c.speed * (screenState === 'PLAYING' ? (gameSpeed / 4.5) : 0.7);
-        if (c.x < -150) {
-            c.x = canvas.width + 100;
-            c.y = Math.random() * (canvas.height * 0.85);
-        }
-    });
-
-    if (screenState === 'AUTH' || screenState === 'LOBBY') {
-        plane.y = (canvas.height * 0.45) + Math.sin(frameCount * 0.05) * 20;
-        plane.angle = Math.cos(frameCount * 0.05) * 0.06;
-        return;
-    }
-
-    if (screenState === 'PLAYING') {
-        if (isPressingUp) {
-            plane.velocityY += plane.lift;
-        } else if (isPressingDown) {
-            plane.velocityY += plane.gravity * 1.6;
-        } else {
-            plane.velocityY += plane.gravity;
-        }
-
-        plane.velocityY = Math.max(plane.maxRiseSpeed, Math.min(plane.maxFallSpeed, plane.velocityY));
-        plane.y += plane.velocityY;
-
-        const targetAngle = plane.velocityY * 0.045;
-        plane.angle += (targetAngle - plane.angle) * 0.15;
-
-        if (plane.y < 15) {
-            plane.y = 15;
-            plane.velocityY = 0;
-        } else if (plane.y + plane.height > canvas.height - 15) {
-            plane.y = canvas.height - 15 - plane.height;
-            plane.velocityY = 0;
-        }
-
-        if (frameCount % 4 === 0) {
-            particles.push({
-                x: plane.x,
-                y: plane.y + plane.height / 2 + (Math.random() * 6 - 3),
-                vx: -gameSpeed * 0.6,
-                vy: (Math.random() - 0.5) * 0.8,
-                size: 4 + Math.random() * 4,
-                color: 'rgba(255, 255, 255, 0.75)',
-                life: 1.0
-            });
-        }
-
-        const starRate = Math.max(52, 90 - Math.floor(score * 0.5));
-        if (frameCount % starRate === 0) spawnStar();
-
-        if (currentGameMode !== 'CLASSIC') {
-            let obsRate = 95;
-            if (currentGameMode === 'ADVENTURE') {
-                obsRate = currentStageData.spawnRate;
-            } else {
-                obsRate = Math.max(46, 102 - Math.floor(score * 1.1));
-            }
-            if (frameCount % obsRate === 0) spawnObstacle();
-        }
-
-        const planeCenterX = plane.x + plane.width / 2;
-        const planeCenterY = plane.y + plane.height / 2;
-
-        for (let i = stars.length - 1; i >= 0; i--) {
-            const s = stars[i];
-            s.x -= gameSpeed;
-
-            const dist = Math.hypot(planeCenterX - s.x, planeCenterY - s.y);
-            if (dist < 44) {
-                score += 1;
-                scoreDisplay.textContent = score;
-
-                if (currentGameMode === 'ENDLESS') {
-                    gameSpeed += 0.07;
-                }
-
-                floatingTexts.push({ x: s.x, y: s.y, text: '+1 ⭐', life: 1.0 });
-
-                stars.splice(i, 1);
-
-                if (currentGameMode === 'ADVENTURE' && score >= currentStageData.goal) {
-                    finishRound(true);
-                    return;
-                }
-                continue;
-            }
-
-            if (s.x < -50) stars.splice(i, 1);
-        }
-
-        if (currentGameMode !== 'CLASSIC') {
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                const obs = obstacles[i];
-                obs.x -= gameSpeed * obs.speedMult;
-
-                const dx = Math.abs(planeCenterX - obs.x);
-                const dy = Math.abs(planeCenterY - obs.y);
-                const hitWidth = (plane.width * 0.36) + (obs.width * 0.35);
-                const hitHeight = (plane.height * 0.36) + (obs.height * 0.35);
-
-                if (dx < hitWidth && dy < hitHeight) {
-                    finishRound(false);
-                    return;
-                }
-
-                if (obs.x < -100) obstacles.splice(i, 1);
-            }
-        }
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.025;
-        if (p.life <= 0) particles.splice(i, 1);
-    }
-
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.y -= 1.5;
-        ft.life -= 0.025;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-    }
-}
-
-function draw() {
-    ctx.save();
-    if (shakeTimer > 0) {
-        ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
-        shakeTimer--;
-    }
-
-    drawSkyAndSun();
-
-    bgClouds.forEach(c => {
-        drawCloudShape(c.x, c.y, c.scale, '#ffffff', c.opacity);
-    });
-
-    particles.forEach(p => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    });
-
-    stars.forEach(drawStar);
-    if (currentGameMode !== 'CLASSIC') {
-        obstacles.forEach(drawObstacle);
-    }
-
-    if (screenState !== 'GAMEOVER') {
-        drawPlane();
-    }
-
-    floatingTexts.forEach(ft => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.font = '900 22px Cairo, sans-serif';
-        ctx.fillStyle = '#fef08a';
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 3;
-        ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.restore();
-    });
-
-    ctx.restore();
-}
-
-function gameLoop() {
-    update();
-    draw();
-    requestAnimationFrame(gameLoop);
-}
-
-window.onload = function() {
-    resizeCanvas();
-    const activeAcc = accountMgr.getActiveAccount();
-    if (activeAcc) {
-        enterLobby();
-    } else {
-        screenState = 'AUTH';
-        hideAllScreens();
-        authScreen.classList.remove('hidden');
-    }
-    gameLoop();
-};
+function handleInputStart(e) { if (e.target.closest('button')) return; if (screenState !== 'PLAYING') return; isPressingUp = true; }
+function handleInputEnd() { isPressingUp = false; }
+window.addEventListener('mousedown', handleInputStart); window.addEventListener('mouseup', handleInputEnd); window.addEventListener('touchstart', (e) => { if (!e.target.closest('button')) handleInputStart(e); }, { passive: true }); window.addEventListener('touchend', handleInputEnd);
+window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (screenState === 'PLAYING') isPressingUp = true; } else if (e.code === 'ArrowDown' || e.code === 'KeyS') { isPressingDown = true; } });
+window.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { isPressingUp = false; } else if (e.code === 'ArrowDown' || e.code === 'KeyS') { isPressingDown = false; } });
+function startGame(mode = 'ENDLESS', stageObj = null) { currentGameMode = mode; if (stageObj) currentStageData = stageObj; screenState = 'PLAYING'; hideAllScreens(); hud.classList.remove('hidden'); score = 0; frameCount = 0; isPressingUp = false; isPressingDown = false; if (mode === 'ADVENTURE') { gameSpeed = currentStageData.speed; hudModeLabel.textContent = `🗺️ مرحلة ${currentStageData.id}:`; hudGoalBadge.classList.remove('hidden'); goalDisplay.textContent = currentStageData.goal; } else if (mode === 'CLASSIC') { gameSpeed = 4.2; hudModeLabel.textContent = '⭐ النجوم:'; hudGoalBadge.classList.add('hidden'); } else { gameSpeed = Math.max(4.6, canvas.width * 0.0045); hudModeLabel.textContent = '⭐ النقاط:'; hudGoalBadge.classList.add('hidden'); } scoreDisplay.textContent = '0'; plane.y = canvas.height * 0.45; plane.velocityY = -3; plane.angle = 0; stars = []; obstacles = []; particles = []; floatingTexts = []; touchHint.style.opacity = '1'; setTimeout(() => { touchHint.style.opacity = '0'; }, 3200); }
+function finishRound(isVictory = false) { if (screenState === 'GAMEOVER') return; screenState = 'GAMEOVER'; const acc = accountMgr.getActiveAccount(); accountMgr.addStars(score); let isNewRecord = false; if (currentGameMode === 'ENDLESS' || currentGameMode === 'CLASSIC') { isNewRecord = accountMgr.updateHighScore(score); } const endEmoji = document.getElementById('end-emoji'); const endTitle = document.getElementById('end-title'); const endSubtitle = document.getElementById('end-subtitle'); const restartBtnText = document.getElementById('restart-btn-text'); if (isVictory) { accountMgr.completeStage(currentStageData.id); endEmoji.textContent = '🏆✈️🎉'; endTitle.textContent = 'مبروك! اجتزت المرحلة بنجاح!'; endTitle.style.color = '#16a34a'; endTitle.style.textShadow = '2px 2px 0 #bbf7d0'; endSubtitle.textContent = `أتممت المرحلة ${currentStageData.id} وجمعت ${score} نجمة!`; if (currentStageData.id < ADVENTURE_STAGES.length) { restartBtnText.textContent = 'المرحلة التالية 🚀'; currentStageData = ADVENTURE_STAGES[currentStageData.id]; } else { restartBtnText.textContent = 'إعادة المرحلة 👑'; } } else { shakeTimer = 18; for (let i = 0; i < 35; i++) { particles.push({ x: plane.x + plane.width / 2, y: plane.y + plane.height / 2, vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12, size: 4 + Math.random() * 8, color: ['#ef4444', '#f97316', '#facc15', '#ffffff'][Math.floor(Math.random() * 4)], life: 1.0 }); } endEmoji.textContent = '💥✈️'; endTitle.textContent = 'انتهت الرحلة!'; endTitle.style.color = '#dc2626'; endTitle.style.textShadow = '2px 2px 0 #fecaca'; endSubtitle.textContent = 'تمت إضافة جميع النجوم إلى رصيدك!'; restartBtnText.textContent = 'العب مرة أخرى'; } setTimeout(() => { hud.classList.add('hidden'); document.getElementById('final-score').textContent = score; document.getElementById('final-total-stars').textContent = acc ? acc.stars : score; const recTag = document.getElementById('new-record-tag'); if (isNewRecord) recTag.classList.remove('hidden'); else recTag.classList.add('hidden'); gameoverScreen.classList.remove('hidden'); }, isVictory ? 250 : 550); }
+function spawnStar() { const margin = 70; const y = margin + Math.random() * (canvas.height - margin * 2); stars.push({ x: canvas.width + 40, y: y, radius: 18, bobOffset: Math.random() * Math.PI * 2 }); }
+function spawnObstacle() { const margin = 65; const y = margin + Math.random() * (canvas.height - margin * 2); const types = ['storm', 'balloon', 'bird']; const type = types[Math.floor(Math.random() * types.length)]; if (type === 'storm') { obstacles.push({ type: 'storm', x: canvas.width + 60, y: y, width: 85, height: 52, speedMult: 1.0, lightningTimer: Math.random() * 60 }); } else if (type === 'balloon') { const colors = ['#ec4899', '#8b5cf6', '#10b981', '#f59e0b']; obstacles.push({ type: 'balloon', x: canvas.width + 60, y: y, width: 54, height: 72, speedMult: 0.85, color: colors[Math.floor(Math.random() * colors.length)], floatPhase: Math.random() * Math.PI * 2 }); } else { obstacles.push({ type: 'bird', x: canvas.width + 50, y: y, width: 46, height: 30, speedMult: 1.35, wingPhase: 0 }); } }
+function drawSkyAndSun() { const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height); skyGrad.addColorStop(0, '#0284c7'); skyGrad.addColorStop(0.55, '#38bdf8'); skyGrad.addColorStop(1, '#bae6fd'); ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, canvas.width, canvas.height); const sunX = canvas.width - 110; const sunY = 95; const sunPulse = Math.sin(frameCount * 0.03) * 6; const sunGlow = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, 95 + sunPulse); sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.9)'); sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)'); ctx.fillStyle = sunGlow; ctx.beginPath(); ctx.arc(sunX, sunY, 95 + sunPulse, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(sunX, sunY, 40, 0, Math.PI * 2); ctx.fill(); }
+function drawCloudShape(x, y, scale, color, opacity = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.globalAlpha = opacity; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.arc(25, -10, 34, 0, Math.PI * 2); ctx.arc(55, 0, 26, 0, Math.PI * 2); ctx.arc(28, 12, 28, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+function drawPlane() { const acc = accountMgr.getActiveAccount(); const planeSkin = PLANES_CATALOG.find(p => p.id === (acc?.equippedPlane || 'plane_1')) || PLANES_CATALOG[0]; ctx.save(); ctx.translate(plane.x + plane.width / 2, plane.y + plane.height / 2); ctx.rotate(plane.angle); ctx.fillStyle = 'rgba(0, 0, 0, 0.12)'; ctx.beginPath(); ctx.ellipse(0, 22, 30, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = planeSkin.stripeColor; ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-38, -18); ctx.lineTo(-20, -18); ctx.lineTo(-14, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = planeSkin.bodyColor; ctx.beginPath(); ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0284c7'; ctx.stroke(); ctx.fillStyle = planeSkin.stripeColor; ctx.beginPath(); ctx.roundRect(-26, -3, 52, 7, 4); ctx.fill(); ctx.fillStyle = planeSkin.stripeColor; ctx.beginPath(); ctx.arc(31, 0, 9, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(8, -8, 11, Math.PI, 0); ctx.fill(); ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'; ctx.beginPath(); ctx.ellipse(6, -12, 5, 2.5, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = planeSkin.wingColor; ctx.beginPath(); ctx.ellipse(-2, 6, 16, 6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.8; ctx.stroke(); plane.propellerAngle += 0.65; const propHeight = Math.abs(Math.sin(plane.propellerAngle)) * 22 + 4; ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(39, -propHeight / 2, 4, propHeight, 2); ctx.fill(); ctx.restore(); }
+function drawStar(star) { ctx.save(); const bobY = Math.sin(frameCount * 0.08 + star.bobOffset) * 5; ctx.translate(star.x, star.y + bobY); ctx.rotate(Math.sin(frameCount * 0.05 + star.bobOffset) * 0.2); ctx.fillStyle = 'rgba(250, 204, 21, 0.35)'; ctx.beginPath(); ctx.arc(0, 0, star.radius + 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 5; i++) { const outerAngle = (i * 4 * Math.PI) / 5 - Math.PI / 2; const innerAngle = outerAngle + (2 * Math.PI) / 5; const ox = Math.cos(outerAngle) * star.radius; const oy = Math.sin(outerAngle) * star.radius; const ix = Math.cos(innerAngle) * (star.radius * 0.48); const iy = Math.sin(innerAngle) * (star.radius * 0.48); if (i === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy); ctx.lineTo(ix, iy); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function drawObstacle(obs) { ctx.save(); ctx.translate(obs.x, obs.y); if (obs.type === 'storm') { drawCloudShape(-25, 0, 1.15, '#475569', 0.98); drawCloudShape(-15, -5, 0.95, '#334155', 0.9); } else if (obs.type === 'balloon') { const floatY = Math.sin(frameCount * 0.05 + obs.floatPhase) * 6; ctx.translate(0, floatY); ctx.fillStyle = obs.color; ctx.beginPath(); ctx.arc(0, -8, 26, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke(); } else if (obs.type === 'bird') { obs.wingPhase += 0.25; const wingY = Math.sin(obs.wingPhase) * 12; ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-2, -2); ctx.quadraticCurveTo(6, -15 + wingY, 14, -4 + wingY); ctx.stroke(); } ctx.restore(); }
+function update() { frameCount++; bgClouds.forEach(c => { c.x -= c.speed * (screenState === 'PLAYING' ? (gameSpeed / 4.5) : 0.7); if (c.x < -150) { c.x = canvas.width + 100; c.y = Math.random() * (canvas.height * 0.85); } }); if (screenState === 'AUTH' || screenState === 'LOBBY') { plane.y = (canvas.height * 0.45) + Math.sin(frameCount * 0.05) * 20; plane.angle = Math.cos(frameCount * 0.05) * 0.06; return; } if (screenState === 'PLAYING') { if (isPressingUp) { plane.velocityY += plane.lift; } else if (isPressingDown) { plane.velocityY += plane.gravity * 1.6; } else { plane.velocityY += plane.gravity; } plane.velocityY = Math.max(plane.maxRiseSpeed, Math.min(plane.maxFallSpeed, plane.velocityY)); plane.y += plane.velocityY; const targetAngle = plane.velocityY * 0.045; plane.angle += (targetAngle - plane.angle) * 0.15; if (plane.y < 15) { plane.y = 15; plane.velocityY = 0; } else if (plane.y + plane.height > canvas.height - 15) { plane.y = canvas.height - 15 - plane.height; plane.velocityY = 0; } if (frameCount % 4 === 0) { particles.push({ x: plane.x, y: plane.y + plane.height / 2 + (Math.random() * 6 - 3), vx: -gameSpeed * 0.6, vy: (Math.random() - 0.5) * 0.8, size: 4 + Math.random() * 4, color: 'rgba(255, 255, 255, 0.75)', life: 1.0 }); } const starRate = Math.max(52, 90 - Math.floor(score * 0.5)); if (frameCount % starRate === 0) spawnStar(); if (currentGameMode !== 'CLASSIC') { let obsRate = 95; if (currentGameMode === 'ADVENTURE') { obsRate = currentStageData.spawnRate; } else { obsRate = Math.max(46, 102 - Math.floor(score * 1.1)); } if (frameCount % obsRate === 0) spawnObstacle(); } const planeCenterX = plane.x + plane.width / 2; const planeCenterY = plane.y + plane.height / 2; for (let i = stars.length - 1; i >= 0; i--) { const s = stars[i]; s.x -= gameSpeed; const dist = Math.hypot(planeCenterX - s.x, planeCenterY - s.y); if (dist < 44) { score += 1; scoreDisplay.textContent = score; if (currentGameMode === 'ENDLESS') { gameSpeed += 0.07; } floatingTexts.push({ x: s.x, y: s.y, text: '+1 ⭐', life: 1.0 }); stars.splice(i, 1); if (currentGameMode === 'ADVENTURE' && score >= currentStageData.goal) { finishRound(true); return; } continue; } if (s.x < -50) stars.splice(i, 1); } if (currentGameMode !== 'CLASSIC') { for (let i = obstacles.length - 1; i >= 0; i--) { const obs = obstacles[i]; obs.x -= gameSpeed * obs.speedMult; const dx = Math.abs(planeCenterX - obs.x); const dy = Math.abs(planeCenterY - obs.y); const hitWidth = (plane.width * 0.36) + (obs.width * 0.35); const hitHeight = (plane.height * 0.36) + (obs.height * 0.35); if (dx < hitWidth && dy < hitHeight) { finishRound(false); return; } if (obs.x < -100) obstacles.splice(i, 1); } } } for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.025; if (p.life <= 0) particles.splice(i, 1); } for (let i = floatingTexts.length - 1; i >= 0; i--) { const ft = floatingTexts[i]; ft.y -= 1.5; ft.life -= 0.025; if (ft.life <= 0) floatingTexts.splice(i, 1); } }
+function draw() { ctx.save(); if (shakeTimer > 0) { ctx.translate((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14); shakeTimer--; } drawSkyAndSun(); bgClouds.forEach(c => { drawCloudShape(c.x, c.y, c.scale, '#ffffff', c.opacity); }); particles.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }); stars.forEach(drawStar); if (currentGameMode !== 'CLASSIC') { obstacles.forEach(drawObstacle); } if (screenState !== 'GAMEOVER') { drawPlane(); } floatingTexts.forEach(ft => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.font = '900 22px Cairo, sans-serif'; ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3; ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); }); ctx.restore(); }
+function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+window.onload = function() { resizeCanvas(); const activeAcc = accountMgr.getActiveAccount(); if (activeAcc) { enterLobby(); } else { screenState = 'AUTH'; hideAllScreens(); authScreen.classList.remove('hidden'); } gameLoop(); };
 </script>
 </body>
-</html>
+    </html>
